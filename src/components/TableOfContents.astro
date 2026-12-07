@@ -7,12 +7,19 @@ interface Heading {
 
 interface Props {
   headings: Heading[];
+  /**
+   * sidebar: columna fija en escritorio (lectura con vista general).
+   * inline: bloque plegable al inicio del artículo en móvil/tablet
+   * (la pantalla es para el texto; el índice se abre a demanda).
+   */
+  variant?: 'sidebar' | 'inline';
 }
 
-const { headings } = Astro.props;
+const { headings, variant = 'sidebar' } = Astro.props;
 
 // Filter to only h2 and h3 for cleaner TOC
 const filteredHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
+const count = String(filteredHeadings.length).padStart(2, '0');
 
 // Pre-calculated indentation (Tailwind-safe)
 const getIndentClass = (depth: number): string => {
@@ -29,32 +36,59 @@ const getMarker = (depth: number): string => {
 ---
 
 {filteredHeadings.length > 1 && (
-  <aside data-testid="table-of-contents">
-    <nav class="border-2 border-line bg-surface-2" data-testid="toc-navigation">
-      <p class="flex items-center justify-between border-b-2 border-line px-4 py-2.5">
-        <span class="mono-label font-bold text-ink">En este artículo</span>
-        <span class="mono-label text-ink-3">{String(filteredHeadings.length).padStart(2, '0')}</span>
-      </p>
-      <ul class="py-1">
-        {filteredHeadings.map((heading) => (
-          <li class={getIndentClass(heading.depth)}>
-            <a
-              data-testid={`toc-link-${heading.slug}`}
-              href={`#${heading.slug}`}
-              data-toc-slug={heading.slug}
-              class:list={[
-                'toc-link',
-                { 'text-[0.75rem]': heading.depth === 3 }
-              ]}
-            >
-              <span aria-hidden="true" class="font-mono text-ink-3">{getMarker(heading.depth)}</span>
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </aside>
+  variant === 'sidebar' ? (
+    <aside data-testid="table-of-contents">
+      <nav aria-label="En este artículo" class="border-2 border-line bg-surface-2" data-testid="toc-navigation">
+        <p class="flex items-center justify-between border-b-2 border-line px-4 py-2.5">
+          <span class="mono-label font-bold text-ink">En este artículo</span>
+          <span class="mono-label text-ink-3">{count}</span>
+        </p>
+        <!-- Altura limitada: en pantallas bajas el índice completo sigue siendo alcanzable -->
+        <ul class="py-1 max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain">
+          {filteredHeadings.map((heading) => (
+            <li class={getIndentClass(heading.depth)}>
+              <a
+                data-testid={`toc-link-${heading.slug}`}
+                href={`#${heading.slug}`}
+                data-toc-slug={heading.slug}
+                class:list={['toc-link', { 'text-[0.75rem]': heading.depth === 3 }]}
+              >
+                <span aria-hidden="true" class="font-mono text-ink-3">{getMarker(heading.depth)}</span>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  ) : (
+    <details id="toc-inline" data-testid="toc-inline" class="toc-inline border-2 border-line bg-surface-2">
+      <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3">
+        <span class="mono-label flex items-center gap-2 font-bold text-ink">
+          <span class="toc-inline__mark" aria-hidden="true"></span>
+          En este artículo
+        </span>
+        <span class="mono-label text-ink-3">{count} secciones</span>
+      </summary>
+      <nav aria-label="En este artículo" class="border-t-2 border-line">
+        <ul class="py-1">
+          {filteredHeadings.map((heading) => (
+            <li class={getIndentClass(heading.depth)}>
+              <a
+                href={`#${heading.slug}`}
+                data-toc-slug={heading.slug}
+                data-toc-inline-link
+                class:list={['toc-link py-2.5', { 'text-[0.75rem]': heading.depth === 3 }]}
+              >
+                <span aria-hidden="true" class="font-mono text-ink-3">{getMarker(heading.depth)}</span>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
 )}
 
 <script>
@@ -64,8 +98,9 @@ const getMarker = (depth: number): string => {
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]'));
     if (!article || links.length === 0) return;
 
-    const headings = links
-      .map(link => document.getElementById(link.dataset.tocSlug || ''))
+    const slugs = Array.from(new Set(links.map(link => link.dataset.tocSlug || '')));
+    const headings = slugs
+      .map(slug => document.getElementById(slug))
       .filter((h): h is HTMLElement => h !== null);
     if (headings.length === 0) return;
 
@@ -75,7 +110,10 @@ const getMarker = (depth: number): string => {
       if (activeSlug === slug) return;
       activeSlug = slug;
       links.forEach(link => {
-        link.classList.toggle('is-active', link.dataset.tocSlug === slug);
+        const active = link.dataset.tocSlug === slug;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
     };
 
@@ -96,5 +134,19 @@ const getMarker = (depth: number): string => {
     setActive(headings[0].id);
   }
 
-  document.addEventListener('astro:page-load', initTocSpy);
+  // Índice plegable (móvil/tablet): se cierra al elegir una sección para que,
+  // al volver arriba, no ocupe la pantalla.
+  function initInlineToc() {
+    const toc = document.getElementById('toc-inline') as HTMLDetailsElement | null;
+    if (!toc || toc.dataset.ready === 'true') return;
+    toc.dataset.ready = 'true';
+    toc.querySelectorAll('[data-toc-inline-link]').forEach(link => {
+      link.addEventListener('click', () => { toc.open = false; });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    initTocSpy();
+    initInlineToc();
+  });
 </script>

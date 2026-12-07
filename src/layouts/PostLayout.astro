@@ -59,6 +59,11 @@ const ogImage = frontmatter.ogImage || frontmatter.coverImage || siteConfig.defa
       )}
     </header>
 
+    <!-- ÍNDICE PLEGABLE (móvil/tablet): en escritorio vive en la columna lateral -->
+    <div class="mt-8 lg:hidden">
+      <TableOfContents headings={headings} variant="inline" />
+    </div>
+
     <!-- COVER IMAGE (si existe): evidencia enmarcada, nunca hero a pantalla completa -->
     {frontmatter.coverImage && (
       <figure class="mt-10 not-prose border-2 border-line">
@@ -96,6 +101,18 @@ const ogImage = frontmatter.ogImage || frontmatter.coverImage || siteConfig.defa
 
     <!-- POST NAVIGATION -->
     <PostNavigation prev={prev} next={next} />
+
+    <!-- Volver al índice (móvil/tablet): aparece al dejar atrás el índice plegable,
+         al alcance del pulgar. Sin índice no se muestra. -->
+    <button
+      type="button"
+      id="toc-return"
+      data-testid="toc-return"
+      class="toc-return lg:hidden"
+      hidden
+    >
+      <span aria-hidden="true">↑</span> Índice
+    </button>
 
     <script>
       // Envoltorio editorial de los bloques de código: barra con etiqueta de
@@ -156,5 +173,28 @@ const ogImage = frontmatter.ogImage || frontmatter.coverImage || siteConfig.defa
       }
 
       document.addEventListener('astro:page-load', initCodeBlocks);
+
+      function initTocReturn() {
+        const toc = document.getElementById('toc-inline') as HTMLDetailsElement | null;
+        const btn = document.getElementById('toc-return') as HTMLButtonElement | null;
+        if (!btn) return;
+        if (!toc) { btn.hidden = true; return; }
+        if (btn.dataset.ready === 'true') return;
+        btn.dataset.ready = 'true';
+
+        // Visible solo cuando el índice quedó por encima de la pantalla
+        const observer = new IntersectionObserver(([entry]) => {
+          btn.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+        });
+        observer.observe(toc);
+
+        btn.addEventListener('click', () => {
+          toc.open = true;
+          toc.scrollIntoView({ block: 'start' });
+          toc.querySelector('summary')?.focus({ preventScroll: true });
+        });
+      }
+
+      document.addEventListener('astro:page-load', initTocReturn);
     </script>
 </BaseLayout>

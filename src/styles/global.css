@@ -179,7 +179,9 @@ html {
 }
 
 body {
-  overflow-x: hidden;
+  /* clip (no hidden): hidden convierte a body en contenedor de scroll y
+     rompe el header sticky, porque html ya define overflow-y */
+  overflow-x: clip;
   background-color: var(--surface);
   color: var(--ink);
   font-family: var(--font-reading);
@@ -363,6 +365,50 @@ body {
     background-color: var(--surface-3);
     color: var(--ink);
     font-weight: 600;
+  }
+
+  /* Índice plegable (móvil/tablet) */
+  .toc-inline summary {
+    list-style: none;
+  }
+
+  .toc-inline summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-inline__mark::before {
+    content: "+";
+    color: var(--signal-text);
+  }
+
+  .toc-inline[open] .toc-inline__mark::before {
+    content: "−";
+  }
+
+  /* Volver al índice: bloque sólido fijo, zona del pulgar */
+  .toc-return {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 2px solid var(--line);
+    background-color: var(--ink);
+    color: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    box-shadow: 4px 4px 0 0 var(--signal);
+  }
+
+  .toc-return[hidden] {
+    display: none;
   }
 }
 
