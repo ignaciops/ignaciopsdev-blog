@@ -137,6 +137,7 @@ style A fill:#ffe1f5,stroke:#c2185b,stroke-width:2px
 style L fill:#f0f0f0,stroke:#616161,stroke-width:2px
 style PW fill:#e8f5e9,stroke:#388e3c,stroke-width:2px"
   caption="Figura 1. Arquitectura Hexagonal del Framework de pruebas."
+  description="Una prueba recorre cuatro capas. En la capa de pruebas, test_home_page.py verifica que la página principal carga correctamente usando el escenario navigation_scenario.py, de la capa de dominio. El escenario no tiene dependencias: solo usa la interfaz browser_port.py, que define las operaciones navigate_to, get_title e is_element_visible. En la capa de adapters, playwright_adapter.py implementa esa interfaz con Playwright y toma los selectores centralizados de home_locators.py. Solo el adapter conoce la herramienta, Playwright."
 />
 
 #### Flujo de Ejecución&#x20;
@@ -205,6 +206,7 @@ style T1 fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
 style T2 fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
 style T3 fill:#e8f5e9,stroke:#388e3c,stroke-width:2px"
   caption="Figura 2. Arquitectura Hexagonal - dirección de dependencias"
+  description="El núcleo del dominio es independiente: los Scenarios orquestan las pruebas y usan los Ports, que definen las capacidades disponibles. Tres adapters implementan los Ports: el de UI (playwright_adapter.py), el de API (httpx_adapter.py) y el de base de datos (testcontainers_adapter.py). Cada adapter controla su propia herramienta: Playwright, HTTPX y Testcontainers. El núcleo no conoce ningún adapter ni herramienta."
 />
 
 La clave está en la dirección de las flechas:&#x20;

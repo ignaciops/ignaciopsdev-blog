@@ -123,6 +123,7 @@ style E2ETests fill:#f0e1ff
 style EdgeTests fill:#f0e1ff
 style UnitTests fill:#f0e1ff"
   caption="Figura 1. Arquitectura Hexagonal aplicado a un framework de pruebas"
+  description="En el centro está el core, con los Scenarios: la lógica de negocio de las pruebas, por ejemplo NavigationScenario, BlogListingScenario y CheckoutScenario. Los Scenarios dependen únicamente de los Ports, los contratos BrowserPort, APIPort y DatabasePort. Cuatro grupos de adapters implementan esos contratos: de UI (Playwright, Selenium, Appium), de API (HTTPX, Requests, GraphQL), de datos (Postgres, Mongo, datos falsos) y fakes (navegador falso, API falsa, en memoria). Los adapters de UI, API y datos interactúan con el navegador, la API y la base de datos reales; los fakes simulan todo en memoria. Tres tipos de pruebas usan los mismos Scenarios: E2E (Playwright con la API real), Edge-to-Edge (navegador falso con la API real) y unitarias (todo falso)."
 />
 
 Si pensamos en un framework de pruebas como una aplicación que interactúa con una página web, el diagrama anterior sirve como mapa para entender donde vive cada responsabilidad. Con eso en mente, entonces podríamos definir el Port como la interface que determina cómo nos comunicaremos con la página usando un navegador. El `BrowserPort`entonces va a determinar qué interacciones son posibles mediante el navegador.&#x20;

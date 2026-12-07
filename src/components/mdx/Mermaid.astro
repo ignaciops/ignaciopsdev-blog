@@ -1,10 +1,11 @@
 ---
 export interface Props {
   code: string; // El código del diagrama Mermaid
-  caption?: string; // Descripción opcional del diagrama
+  caption?: string; // Pie de figura opcional
+  description?: string; // Equivalente textual del diagrama (accesibilidad)
 }
 
-const { code, caption } = Astro.props;
+const { code, caption, description } = Astro.props;
 // Generamos un ID único para este diagrama
 const diagramId = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
 ---
@@ -31,6 +32,14 @@ const diagramId = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
       </div>
     </div>
   </div>
+
+  {description && (
+    <!-- Equivalente textual: plegado para no alargar el post, siempre accesible -->
+    <details class="diagram-description">
+      <summary class="mono-label cursor-pointer">Descripción del diagrama</summary>
+      <p class="mt-2 text-ink-2 leading-relaxed">{description}</p>
+    </details>
+  )}
 
   {caption ? (
     <figcaption>{caption}</figcaption>

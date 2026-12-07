@@ -243,8 +243,13 @@ export default config({
                         validation: { isRequired: true }
                     }),
                     caption: fields.text({
-                        label: 'Descripción (opcional)',
+                        label: 'Pie de figura (opcional)',
                         description: 'Texto que aparece debajo del diagrama (ej: "Figura 1. Flujo de autenticación")'
+                    }),
+                    description: fields.text({
+                        label: 'Descripción del diagrama (opcional)',
+                        description: 'Explicación en texto de lo que muestra el diagrama, para quien no puede verlo. Aparece plegada bajo el diagrama.',
+                        multiline: true
                     })
                 }
             })
@@ -427,8 +432,13 @@ export default config({
                         validation: { isRequired: true }
                     }),
                     caption: fields.text({
-                        label: 'Descripción (opcional)',
+                        label: 'Pie de figura (opcional)',
                         description: 'Texto que aparece debajo del diagrama (ej: "Figura 1. Flujo de autenticación")'
+                    }),
+                    description: fields.text({
+                        label: 'Descripción del diagrama (opcional)',
+                        description: 'Explicación en texto de lo que muestra el diagrama, para quien no puede verlo. Aparece plegada bajo el diagrama.',
+                        multiline: true
                     })
                 }
             })

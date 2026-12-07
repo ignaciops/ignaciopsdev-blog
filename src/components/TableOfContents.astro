@@ -44,7 +44,7 @@ const getMarker = (depth: number): string => {
               data-toc-slug={heading.slug}
               class:list={[
                 'toc-link',
-                { 'font-mono text-[0.7rem] uppercase tracking-[0.06em]': heading.depth === 3 }
+                { 'text-[0.75rem]': heading.depth === 3 }
               ]}
             >
               <span aria-hidden="true" class="font-mono text-ink-3">{getMarker(heading.depth)}</span>
