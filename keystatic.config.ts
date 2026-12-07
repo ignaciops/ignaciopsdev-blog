@@ -102,12 +102,17 @@ export default config({
           fields.text({
             label: 'Tag',
             validation: {
-              length: { min: 1 }
+              length: { min: 1 },
+              // El tag es parte de la URL (/tags/<tag>): sin espacios ni acentos
+              pattern: {
+                regex: /^[a-z0-9]+(-[a-z0-9]+)*$/,
+                message: 'Usa minúsculas, números y guiones, sin espacios ni acentos (ej: desarrollo-profesional)'
+              }
             }
           }),
           {
             label: 'Tags',
-            description: 'Añade tags para clasificar el post (usa solo minúsculas). Sugerencias: tech, talk, retro',
+            description: 'Temas del post. Formato: minúsculas y guiones (ej: arquitectura-de-pruebas). Antes de crear uno nuevo, revisa si ya existe en /tags.',
             itemLabel: props => props.value
           }
         ),

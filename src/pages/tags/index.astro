@@ -19,10 +19,10 @@ const sortedTags = Object.entries(tagCounts).sort(([, a], [, b]) => b - a);
 const maxCount = Math.max(...Object.values(tagCounts), 1);
 ---
 
-<BaseLayout title="Tags">
+<BaseLayout title="Temas">
     <PageHeader
-      label="Taxonomía"
-      title="Tags"
+      label="Índice"
+      title="Temas"
       count={sortedTags.length}
       countLabel="temas"
       testId="tags-page-title"

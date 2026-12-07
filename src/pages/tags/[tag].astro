@@ -24,14 +24,18 @@ const posts = (await getCollection('posts', ({ data }) =>
 )).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title={`Etiqueta: ${tag}`}>
+<BaseLayout title={`Tema: ${tag}`}>
+    <a href="/tags" class="mono-label mb-6 inline-flex min-h-6 items-center gap-2 transition-colors hover:text-signal-text">
+      <span aria-hidden="true">←</span> Todos los temas
+    </a>
+
     <PageHeader
-      label="Tag"
+      label="Tema"
       title={`#${tag}`}
       count={posts.length}
       countLabel="publicaciones"
       testId="tag-page-title"
-      description={`Publicaciones etiquetadas con «${tag}».`}
+      description={`Publicaciones sobre «${tag}».`}
     />
 
     <div data-testid="tag-posts-list" class="border-b border-line-soft">

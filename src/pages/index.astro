@@ -12,9 +12,11 @@ if (!home) {
     throw new Error('Home page content not found');
 }
 
-const featured = await getFeaturedPosts();
+// Solo el destacado más reciente ocupa la tarjeta grande; los demás destacados
+// siguen apareciendo en "Recientes" para que ninguno desaparezca de la portada.
+const [featuredPost] = await getFeaturedPosts();
 const latestPosts = (await getAllPosts())
-  .filter(post => !post.data.featured)
+  .filter(post => post.slug !== featuredPost?.slug)
   .slice(0, siteConfig.recentPostsCount);
 
 // El contenido puede traer botones; si no hay, ofrecemos acceso directo al blog
@@ -31,25 +33,21 @@ const buttons = home.data.heroButtons && home.data.heroButtons.length > 0
         buttons={buttons}
     />
 
-    {featured.length > 0 && (
+    {featuredPost && (
       <section data-testid="featured-posts-section" class="mb-14">
         <p class="mono-label flex items-center gap-3 mb-5">
           <span class="signal-square" aria-hidden="true"></span>
           Selección
         </p>
-        <div class="grid grid-cols-1 gap-8">
-          {featured.slice(0, 1).map(post => (
-            <FeaturedPost
-              title={post.data.title}
-              slug={post.slug}
-              date={post.data.date}
-              summary={post.data.summary || ''}
-              tags={post.data.tags}
-              readingText={post.body}
-              coverImage={post.data.coverImage}
-            />
-          ))}
-        </div>
+        <FeaturedPost
+          title={featuredPost.data.title}
+          slug={featuredPost.slug}
+          date={featuredPost.data.date}
+          summary={featuredPost.data.summary || ''}
+          tags={featuredPost.data.tags}
+          readingText={featuredPost.body}
+          coverImage={featuredPost.data.coverImage}
+        />
       </section>
     )}
 

@@ -18,8 +18,11 @@ const posts = (await getCollection('posts')).sort(
       testId="blog-page-title"
       description="Artículos sobre testing, arquitectura de software, automatización y el camino de aprendizaje de Test Architecture."
     >
+      <div slot="actions" class="flex flex-wrap gap-3">
+      <a href="/tags" class="brutal-btn brutal-btn--ghost">
+        Explorar por tema
+      </a>
       <a
-        slot="actions"
         href="/rss.xml"
         aria-label="Suscribirse vía RSS"
         title="Suscribirse vía RSS"
@@ -30,6 +33,7 @@ const posts = (await getCollection('posts')).sort(
         </svg>
         RSS
       </a>
+      </div>
     </PageHeader>
 
     <div data-testid="blog-posts-list" class="border-b border-line-soft">
