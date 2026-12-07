@@ -17,5 +17,5 @@ const externalAttrs = isExternal ? { target: '_blank', rel: 'noopener noreferrer
 ---
 
 <a href={href} {...externalAttrs} {...rest}>
-  <slot />
+  <slot />{isExternal && <span class="sr-only"> (abre en una pestaña nueva)</span>}
 </a>

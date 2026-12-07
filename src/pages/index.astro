@@ -60,8 +60,8 @@ const buttons = home.data.heroButtons && home.data.heroButtons.length > 0
               <span class="signal-square" aria-hidden="true"></span>
               Recientes
             </h2>
-            <a href="/blog" class="mono-label flex items-center gap-1.5 transition-colors hover:text-signal-text">
-              Ver todo <span aria-hidden="true">→</span>
+            <a href="/blog" class="mono-label flex items-center gap-1.5 min-h-6 transition-colors hover:text-signal-text">
+              Ver todo<span class="sr-only"> el blog</span> <span aria-hidden="true">→</span>
             </a>
         </div>
 
@@ -74,6 +74,7 @@ const buttons = home.data.heroButtons && home.data.heroButtons.length > 0
                     summary={post.data.summary || ''}
                     tags={post.data.tags}
                     readingText={post.body}
+                    headingLevel="h3"
                 />
             ))}
         </div>
