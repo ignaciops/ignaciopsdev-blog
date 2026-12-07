@@ -17,7 +17,7 @@ interface Props {
 // Nota: el prop `backgroundImage` del hero anterior fue retirado a propósito.
 // El contenido (YAML/Keystatic) puede seguir enviándolo; la capa visual decide
 // no usar hero images a pantalla completa: la identidad es tipográfica.
-const { title, description, buttons, eyebrow = 'Blog técnico · QA · Arquitectura de software' } = Astro.props;
+const { title, description, buttons, eyebrow = siteConfig.tagline } = Astro.props;
 ---
 
 <section data-testid="hero-section" class="relative w-full overflow-hidden border-b-2 border-line">

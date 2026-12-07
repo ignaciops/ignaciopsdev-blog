@@ -23,7 +23,7 @@ const buttons = home.data.heroButtons && home.data.heroButtons.length > 0
   : [{ text: 'Leer el blog →', link: '/blog', variant: 'primary' as const }];
 ---
 
-<BaseLayout title={siteConfig.title}>
+<BaseLayout>
     <Hero
         slot="hero"
         title={home.data.heroTitle}

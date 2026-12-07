@@ -9,7 +9,7 @@ if (!about) {
 }
 const { Content } = await about.render();
 ---
-<BaseLayout title={`Ignacio PS - ${about.data.title}`}>
+<BaseLayout title={about.data.title}>
     <PageHeader
       label="Acerca"
       title={about.data.title}

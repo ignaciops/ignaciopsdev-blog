@@ -17,13 +17,12 @@ interface Props {
 
 const { frontmatter, headings, body, prev, next } = Astro.props;
 
-const pageTitle = `${frontmatter.title} | ${siteConfig.name}`;
 const description = frontmatter.metaDescription || frontmatter.summary || siteConfig.description;
 const ogImage = frontmatter.ogImage || frontmatter.coverImage || siteConfig.defaultOgImage;
 ---
 
 <BaseLayout
-  title={pageTitle}
+  title={frontmatter.title}
   description={description}
   ogImage={ogImage}
   ogType="article"

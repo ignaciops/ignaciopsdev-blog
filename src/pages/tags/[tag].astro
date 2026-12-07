@@ -24,7 +24,7 @@ const posts = (await getCollection('posts', ({ data }) =>
 )).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title={`Posts tagged with "${tag}"`}>
+<BaseLayout title={`Etiqueta: ${tag}`}>
     <PageHeader
       label="Tag"
       title={`#${tag}`}

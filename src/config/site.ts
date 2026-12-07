@@ -3,6 +3,8 @@ export const siteConfig = {
   name: "Ignacio PS",
   title: "Ignacio PS",
   description: "Portafolio y Blog de Ingeniería de Software en Pruebas.",
+  // Línea de identidad: hero y título de la portada
+  tagline: "Blog técnico · QA · Arquitectura de software",
 
   // Wordmark del header (elemento puramente de presentación)
   wordmark: {
