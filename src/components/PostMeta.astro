@@ -26,6 +26,10 @@ const colorClass = textColor === 'light'
   <time data-testid="post-date" datetime={date.toISOString()} class="font-medium">
     {formatDate(date, dateFormat)}
   </time>
-  <span class="signal-square" aria-hidden="true"></span>
-  <ReadingTime text={readingText} textColor={textColor} />
+  {readingText?.trim() && (
+    <>
+      <span class="signal-square" aria-hidden="true"></span>
+      <ReadingTime text={readingText} textColor={textColor} />
+    </>
+  )}
 </div>

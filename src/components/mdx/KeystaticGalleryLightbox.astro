@@ -17,21 +17,23 @@ interface Props {
 }
 
 const { images, galleryCaption } = Astro.props;
-
-// Generar ID único para esta galería
-const galleryId = `gallery-${Math.random().toString(36).substr(2, 9)}`;
 ---
 
 <figure class="my-8">
-  <div data-testid="gallery-lightbox" class={`gallery-lightbox ${galleryId} grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4`}>
+  <div data-testid="gallery-lightbox" class="gallery-lightbox grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
   {images.map((image, index) => (
-    <div
-      data-testid={`gallery-lightbox-item-${index}`}
-      class="border-2 border-line overflow-hidden cursor-pointer transition-colors hover:border-signal"
-      data-image-src={image.src}
-      data-image-alt={image.alt}
-    >
-      <img src={image.src} alt={image.alt} class="w-full h-auto" loading="lazy" />
+    <div class="border-2 border-line overflow-hidden transition-colors hover:border-signal focus-within:border-signal">
+      <!-- Botón real: alcanzable con teclado y anunciado como acción -->
+      <button
+        type="button"
+        data-testid={`gallery-lightbox-item-${index}`}
+        data-lightbox-index={index}
+        data-lightbox-alt={image.alt}
+        class="block w-full cursor-zoom-in"
+        aria-label={`Ampliar imagen ${index + 1} de ${images.length}${image.alt ? `: ${image.alt}` : ''}`}
+      >
+        <img src={image.src} alt="" class="w-full h-auto" loading="lazy" />
+      </button>
       {image.caption && (
         <p class="border-t-2 border-line bg-surface-2 px-3 py-2 font-mono text-xs text-ink-2 leading-relaxed">{image.caption}</p>
       )}
@@ -49,115 +51,119 @@ const galleryId = `gallery-${Math.random().toString(36).substr(2, 9)}`;
 import * as basicLightbox from 'basiclightbox';
 import 'basiclightbox/dist/basicLightbox.min.css';
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Buscar todas las galerías lightbox en la página
-  const galleries = document.querySelectorAll('.gallery-lightbox');
+type Slide = { src: string; alt: string };
 
-  galleries.forEach((gallery) => {
-    // Generar ID único para esta galería
-    const galleryId = `gallery-${Math.random().toString(36).substr(2, 9)}`;
+const BTN_STYLE = "background: #0b0e12; color: #f4f3ef; border: 2px solid #f4f3ef; width: 48px; height: 48px; cursor: pointer; font-size: 22px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; justify-content: center;";
 
-    // Obtener todas las imágenes de esta galería
-    const galleryItems = Array.from(gallery.querySelectorAll('div[data-testid^="gallery-lightbox-item"]'));
-    const images = galleryItems.map(item => item.querySelector('img')).filter(img => img !== null);
+function makeButton(label: string, text: string, position: string): HTMLButtonElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', label);
+  btn.textContent = text;
+  btn.style.cssText = `position: absolute; ${position} ${BTN_STYLE}`;
+  btn.addEventListener('mouseenter', () => { btn.style.background = '#d4241a'; btn.style.borderColor = '#d4241a'; });
+  btn.addEventListener('mouseleave', () => { btn.style.background = '#0b0e12'; btn.style.borderColor = '#f4f3ef'; });
+  return btn;
+}
 
-    let currentIndex = 0;
-    let lightboxInstance: any = null;
+function openLightbox(slides: Slide[], startIndex: number, trigger: HTMLElement) {
+  let index = startIndex;
+  const multiple = slides.length > 1;
 
-    // Función para crear el contenido del lightbox
-    const createLightboxContent = (index: number) => {
-      const img = images[index];
-      const showNav = images.length > 1;
+  // Contenido construido con DOM (sin interpolar HTML): alt y src no se interpretan
+  const root = document.createElement('div');
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', 'Galería de imágenes');
+  root.style.cssText = 'position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;';
 
-      return `
-        <div style="position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
-          <img src="${img.src}" alt="${img.alt}" style="max-width: 90vw; max-height: 88vh; object-fit: contain; border: 2px solid #f4f3ef;">
-          ${showNav ? `
-            <button
-              id="lightbox-prev-${galleryId}"
-              class="lightbox-prev"
-              style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); background: transparent; color: #f4f3ef; border: 2px solid #f4f3ef; width: 48px; height: 48px; cursor: pointer; font-size: 22px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; justify-content: center;"
-              onmouseover="this.style.background='#d4241a'; this.style.borderColor='#d4241a'"
-              onmouseout="this.style.background='transparent'; this.style.borderColor='#f4f3ef'"
-              aria-label="Imagen anterior"
-            >‹</button>
-            <button
-              id="lightbox-next-${galleryId}"
-              class="lightbox-next"
-              style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: transparent; color: #f4f3ef; border: 2px solid #f4f3ef; width: 48px; height: 48px; cursor: pointer; font-size: 22px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; justify-content: center;"
-              onmouseover="this.style.background='#d4241a'; this.style.borderColor='#d4241a'"
-              onmouseout="this.style.background='transparent'; this.style.borderColor='#f4f3ef'"
-              aria-label="Imagen siguiente"
-            >›</button>
-            <div style="position: absolute; top: 20px; right: 20px; background: #d4241a; color: #f7f5f0; padding: 6px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em;">
-              ${String(index + 1).padStart(2, '0')} / ${String(images.length).padStart(2, '0')}
-            </div>
-          ` : ''}
-        </div>
-      `;
-    };
+  const img = document.createElement('img');
+  img.style.cssText = 'max-width: 90vw; max-height: 88vh; object-fit: contain; border: 2px solid #f4f3ef;';
+  root.appendChild(img);
 
-    // Función para manejar navegación con teclado
-    const handleKeyboard = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        const newIndex = currentIndex > 0 ? currentIndex - 1 : images.length - 1;
-        showImage(newIndex);
-      } else if (e.key === 'ArrowRight') {
-        const newIndex = currentIndex < images.length - 1 ? currentIndex + 1 : 0;
-        showImage(newIndex);
-      }
-    };
+  const counter = document.createElement('div');
+  counter.setAttribute('aria-live', 'polite');
+  counter.style.cssText = "position: absolute; top: 20px; left: 20px; background: #d4241a; color: #f7f5f0; padding: 6px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em;";
 
-    // Handler para clicks en botones de navegación
-    const handleNavigationClick = (e: Event) => {
-      const target = e.target as HTMLElement;
+  const closeBtn = makeButton('Cerrar galería', '✕', 'top: 20px; right: 20px;');
+  root.appendChild(closeBtn);
 
-      if (target.id === `lightbox-prev-${galleryId}` || target.classList.contains('lightbox-prev')) {
-        e.stopPropagation();
-        const newIndex = currentIndex > 0 ? currentIndex - 1 : images.length - 1;
-        showImage(newIndex);
-      } else if (target.id === `lightbox-next-${galleryId}` || target.classList.contains('lightbox-next')) {
-        e.stopPropagation();
-        const newIndex = currentIndex < images.length - 1 ? currentIndex + 1 : 0;
-        showImage(newIndex);
-      }
-    };
+  const prevBtn = makeButton('Imagen anterior', '‹', 'left: 20px; top: 50%; transform: translateY(-50%);');
+  const nextBtn = makeButton('Imagen siguiente', '›', 'right: 20px; top: 50%; transform: translateY(-50%);');
+  if (multiple) {
+    root.append(prevBtn, nextBtn, counter);
+  }
 
-    // Función para mostrar imagen en el índice especificado
-    const showImage = (index: number) => {
-      currentIndex = index;
-      if (lightboxInstance) {
-        lightboxInstance.close();
-      }
+  const render = () => {
+    img.src = slides[index].src;
+    img.alt = slides[index].alt;
+    counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+  };
+  const step = (delta: number) => {
+    index = (index + delta + slides.length) % slides.length;
+    render();
+  };
 
-      lightboxInstance = basicLightbox.create(createLightboxContent(currentIndex), {
-        onShow: (instance: any) => {
-          // Usar delegación de eventos en el contenedor del lightbox
-          instance.element().addEventListener('click', handleNavigationClick);
-          document.addEventListener('keydown', handleKeyboard);
-          return true;
-        },
-        onClose: () => {
-          // Limpiar event listeners
-          document.removeEventListener('keydown', handleKeyboard);
-          return true;
-        }
-      });
-      lightboxInstance.show();
-    };
+  // basicLightbox monta los *hijos* del elemento recibido: se envuelve el diálogo
+  // para que el nodo con role="dialog" (y sus botones) llegue intacto al DOM.
+  const mount = document.createElement('div');
+  mount.appendChild(root);
 
-    // Event listener para clicks en las imágenes de la galería
-    gallery.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const clickedItem = target.closest('div[data-testid^="gallery-lightbox-item"]');
+  const instance = basicLightbox.create(mount, {
+    onShow: () => {
+      document.addEventListener('keydown', onKey);
+      return true;
+    },
+    onClose: () => {
+      document.removeEventListener('keydown', onKey);
+      // Devolver el foco a la miniatura que abrió la galería
+      trigger.focus();
+      return true;
+    },
+  });
 
-      if (clickedItem) {
-        const index = galleryItems.indexOf(clickedItem);
-        if (index !== -1) {
-          showImage(index);
-        }
-      }
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape') { e.preventDefault(); instance.close(); }
+    else if (multiple && e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (multiple && e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'Tab') {
+      // Mantener el foco dentro del diálogo
+      const focusables = Array.from(root.querySelectorAll<HTMLButtonElement>('button'));
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+
+  // Los clics en controles no deben propagarse al fondo (que cierra el lightbox)
+  closeBtn.addEventListener('click', (e) => { e.stopPropagation(); instance.close(); });
+  prevBtn.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+  nextBtn.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+  img.addEventListener('click', (e) => e.stopPropagation());
+
+  render();
+  instance.show();
+  closeBtn.focus();
+}
+
+function initGalleries() {
+  document.querySelectorAll<HTMLElement>('.gallery-lightbox').forEach((gallery) => {
+    if (gallery.dataset.lightboxReady === 'true') return;
+    gallery.dataset.lightboxReady = 'true';
+
+    const triggers = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-lightbox-index]'));
+    const slides: Slide[] = triggers.map((btn) => {
+      const thumb = btn.querySelector('img');
+      return { src: thumb?.getAttribute('src') || '', alt: btn.dataset.lightboxAlt || '' };
+    });
+
+    triggers.forEach((btn, i) => {
+      btn.addEventListener('click', () => openLightbox(slides, i, btn));
     });
   });
-});
+}
+
+// Con <ClientRouter /> DOMContentLoaded no vuelve a dispararse en navegaciones internas
+document.addEventListener('astro:page-load', initGalleries);
 </script>

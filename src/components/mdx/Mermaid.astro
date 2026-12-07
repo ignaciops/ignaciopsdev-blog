@@ -40,10 +40,8 @@ const diagramId = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
 </figure>
 
 <script>
-  // Este script se ejecuta una sola vez cuando se carga la página
   import mermaid from 'mermaid';
 
-  // Configuración de Mermaid
   mermaid.initialize({
     startOnLoad: false,
     theme: 'neutral',
@@ -51,51 +49,58 @@ const diagramId = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
     fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
   });
 
-  // Función para renderizar diagramas
-  async function renderDiagrams() {
-    const diagrams = document.querySelectorAll('.mermaid');
+  // Estado por diagrama en data-state: pending → rendered | error.
+  // Se usa data-mermaid-code como fuente: tras renderizar, textContent ya es el SVG.
+  async function renderDiagram(diagram: HTMLElement) {
+    const skeleton = document.getElementById(`${diagram.id}-skeleton`);
+    const code = diagram.dataset.mermaidCode || '';
 
-    for (const diagram of diagrams) {
-      const diagramId = diagram.id;
-      const skeletonId = `${diagramId}-skeleton`;
-      const skeleton = document.getElementById(skeletonId);
+    diagram.dataset.state = 'pending';
+    if (skeleton) {
+      skeleton.classList.remove('hidden');
+      skeleton.innerHTML = '<span class="mono-label">Cargando diagrama…</span>';
+    }
 
-      try {
-        // Renderizar el diagrama
-        const { svg } = await mermaid.render(
-          `${diagramId}-svg`,
-          diagram.textContent || ''
-        );
+    try {
+      // Mermaid deja nodos temporales si un render previo falló: se limpian antes
+      document.getElementById(`d${diagram.id}-svg`)?.remove();
+      const { svg } = await mermaid.render(`${diagram.id}-svg`, code);
+      diagram.innerHTML = svg;
+      diagram.classList.remove('hidden');
+      diagram.dataset.state = 'rendered';
+      skeleton?.classList.add('hidden');
+    } catch (error) {
+      console.error('Error rendering Mermaid diagram:', error);
+      diagram.dataset.state = 'error';
+      if (!skeleton) return;
 
-        // Reemplazar el contenido con el SVG generado
-        diagram.innerHTML = svg;
-        diagram.classList.remove('hidden');
-
-        // Ocultar el skeleton loader
-        if (skeleton) {
-          skeleton.classList.add('hidden');
-        }
-      } catch (error) {
-        console.error('Error rendering Mermaid diagram:', error);
-
-        // Mostrar mensaje de error
-        if (skeleton) {
-          skeleton.innerHTML = `
-            <div class="text-signal-text text-sm">
-              <p class="font-bold">Error al renderizar diagrama</p>
-              <p class="mt-1">${error instanceof Error ? error.message : 'Error desconocido'}</p>
-            </div>
-          `;
-          skeleton.classList.remove('bg-surface-2', 'border', 'border-line-soft');
-        }
-      }
+      // Error recuperable: explicar, permitir reintentar y no ocultar la información
+      skeleton.innerHTML = `
+        <div class="w-full p-4 text-sm">
+          <p class="mono-label font-bold text-signal-text">No se pudo dibujar este diagrama</p>
+          <p class="mt-2 text-ink-2">Puedes reintentarlo o leer su definición en texto.</p>
+          <div class="mt-3 flex flex-wrap gap-3">
+            <button type="button" class="brutal-btn brutal-btn--ghost" data-mermaid-retry>Reintentar</button>
+          </div>
+          <details class="mt-3">
+            <summary class="mono-label cursor-pointer">Ver definición del diagrama</summary>
+            <pre class="mt-2 overflow-x-auto whitespace-pre font-mono text-xs"></pre>
+          </details>
+        </div>`;
+      const pre = skeleton.querySelector('pre');
+      if (pre) pre.textContent = code;
+      skeleton.querySelector('[data-mermaid-retry]')?.addEventListener('click', () => renderDiagram(diagram));
     }
   }
 
-  // Renderizar cuando el DOM esté listo
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderDiagrams);
-  } else {
-    renderDiagrams();
+  async function renderDiagrams() {
+    const diagrams = document.querySelectorAll<HTMLElement>('.mermaid:not([data-state="rendered"]):not([data-state="pending"])');
+    for (const diagram of diagrams) {
+      await renderDiagram(diagram);
+    }
   }
+
+  // Con <ClientRouter /> este módulo se ejecuta una sola vez por sesión:
+  // astro:page-load cubre la carga inicial y cada navegación interna.
+  document.addEventListener('astro:page-load', renderDiagrams);
 </script>

@@ -1,10 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import RepoCard from '../../components/RepoCard.astro';
+import { siteConfig } from '../../config/site';
+import { getAllProjects } from '../../utils/collections';
 
-const projects = await getCollection('portfolio');
+const projects = await getAllProjects();
+const roadmapPost = '/blog/roadmap-2026-test-architecture-12-meses-de-aprendizaje-continuo';
 ---
 
 <BaseLayout title="Ignacio PS - Portafolio">
@@ -16,14 +18,42 @@ const projects = await getCollection('portfolio');
       description="Una selección de proyectos en los que he trabajado, y los avances de la ruta de aprendizaje de arquitectura de pruebas durante 2026. Actualizaciones mensuales con nuevos proyectos."
     />
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {projects.map((project) => (
-            <RepoCard
-                title={project.data.name}
-                description={project.data.description}
-                tags={project.data.stack}
-                repoUrl={`/portfolio/${project.slug}`}
-            />
-        ))}
-    </div>
+    {projects.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {projects.map((project) => (
+              <RepoCard
+                  title={project.data.name}
+                  description={project.data.description}
+                  tags={project.data.stack}
+                  repoUrl={`/portfolio/${project.slug}`}
+              />
+          ))}
+      </div>
+    ) : (
+      <!-- Estado vacío: explica qué aparecerá aquí y ofrece dónde ver el trabajo hoy -->
+      <section data-testid="portfolio-empty" class="border-2 border-line bg-surface-2 p-6 sm:p-8">
+        <p class="mono-label flex items-center gap-3">
+          <span class="signal-square" aria-hidden="true"></span>
+          En construcción
+        </p>
+        <h2 class="mt-4 font-sans font-bold text-2xl tracking-tight">
+          Los primeros proyectos llegan con la ruta de 2026
+        </h2>
+        <p class="mt-3 text-ink-2 leading-relaxed max-w-[62ch]">
+          Aquí aparecerá cada proyecto con su stack, repositorio y una explicación de las decisiones de diseño.
+          Mientras tanto, el código ya es público en GitHub y el avance mensual se documenta en el blog.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" class="brutal-btn">
+            Ver repositorios en GitHub
+          </a>
+          <a href={roadmapPost} class="brutal-btn brutal-btn--ghost">
+            Leer la ruta 2026
+          </a>
+          <a href="/rss.xml" class="brutal-btn brutal-btn--ghost">
+            Seguir vía RSS
+          </a>
+        </div>
+      </section>
+    )}
 </BaseLayout>
